@@ -31,7 +31,11 @@ final class UserFake extends AbstractUser
      */
     public static function from(array $attributes): self
     {
-        $user = $attributes['user'] ?? $attributes;
+        $user = Arr::get($attributes, 'user', []);
+
+        if (! is_array($user)) {
+            $user = ['user' => $user];
+        }
 
         return (new self)->setRaw($user)->map([
             'id' => Arr::get($attributes, 'id'),
