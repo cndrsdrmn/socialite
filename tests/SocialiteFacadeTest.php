@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+use Laravel\Socialite\Facades\Socialite;
+
+uses(Tests\TestCase::class);
+
+it('fakes socialite and tracks redirects', function (): void {
+    Socialite::fake();
+
+    // Initially, nothing redirected
+    Socialite::assertNotRedirected();
+
+    // Redirect using the default driver configured by the fake
+    $response = Socialite::driver('default')->redirect();
+
+    // Assert a redirect happened and our fake marked it
+    Socialite::assertRedirected();
+
+    expect($response)
+        ->getStatusCode()->toBe(302)
+        ->headers->get('X-Socialite-Fake')->toBe('1');
+});
+
+it('returns a fake user with configured attributes', function (): void {
+    Socialite::fake([
+        'github' => [
+            'id' => 'user-1',
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'nickname' => 'john.doe',
+            'avatar' => 'https://example.com/john.jpg',
+        ],
+    ]);
+
+    $user = Socialite::driver('github')->user();
+
+    // Via helper on the fake
+    Socialite::assertUser([
+        'id' => 'user-1',
+        'name' => 'John Doe',
+        'email' => 'john@example.com',
+        'nickname' => 'john.doe',
+        'avatar' => 'https://example.com/john.jpg',
+    ]);
+
+    // And directly via the user instance
+    expect($user)
+        ->getId()->toBe('user-1')
+        ->getName()->toBe('John Doe')
+        ->getEmail()->toBe('john@example.com')
+        ->getNickname()->toBe('john.doe')
+        ->getAvatar()->toBe('https://example.com/john.jpg');
+});
