@@ -23,6 +23,19 @@ it('fakes socialite and tracks redirects', function (): void {
         ->headers->get('X-Socialite-Fake')->toBe('1');
 });
 
+it('fakes socialite and retrieve a user fake', function (): void {
+    Socialite::fake();
+
+    $user = Socialite::driver('google')->user();
+
+    expect($user)
+        ->getId()->toBeUuid()
+        ->getName()->toBe('Fake User')
+        ->getEmail()->toBe('fake@example.com')
+        ->getNickname()->toBe('fake')
+        ->getAvatar()->toBe('https://example.com/avatar.jpg');
+});
+
 it('returns a fake user with configured attributes', function (): void {
     Socialite::fake([
         'github' => [

@@ -65,9 +65,7 @@ final class SocialiteFake implements Factory, Fake, Provider
             $this->addProvider($provider, $user);
         }
 
-        if ($this->fakeAllProviders = blank($providersToFake)) {
-            $this->addProvider($this->currentDriver, UserFake::default());
-        }
+        $this->fakeAllProviders = blank($providersToFake);
     }
 
     /**
@@ -144,6 +142,10 @@ final class SocialiteFake implements Factory, Fake, Provider
 
         $this->stateless = false;
         $this->statelessPending = false;
+
+        if ($this->fakeAllProviders) {
+            $this->addProvider($this->currentDriver, UserFake::default());
+        }
 
         return $this;
     }
