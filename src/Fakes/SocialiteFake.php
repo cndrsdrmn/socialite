@@ -186,6 +186,16 @@ final class SocialiteFake implements Factory, Fake, Provider
     }
 
     /**
+     * Get the User instance for the given access token.
+     *
+     * @throws Throwable
+     */
+    public function userFromToken(string $token): UserProvider
+    {
+        return $this->user();
+    }
+
+    /**
      * Add a fake user provider.
      *
      * @param  array<string, mixed>|UserProvider  $user
