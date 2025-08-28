@@ -35,6 +35,16 @@ final class SocialiteFake implements Factory, Fake, Provider
     private bool $redirected = false;
 
     /**
+     * Indicates if stateless has been called in the current chain.
+     */
+    private bool $stateless = false;
+
+    /**
+     * Indicates the stateless method is pending in the current chain.
+     */
+    private bool $statelessPending = false;
+
+    /**
      * Indicates if all OAuth providers should be faked.
      */
     private bool $fakeAllProviders;
@@ -69,11 +79,27 @@ final class SocialiteFake implements Factory, Fake, Provider
     }
 
     /**
+     * Assert that stateless has not been invoked.
+     */
+    public function assertNotStateless(): void
+    {
+        PHPUnit::assertFalse($this->stateless, 'A Socialite stateless was invoked.');
+    }
+
+    /**
      * Assert that a Socialite redirect was performed.
      */
     public function assertRedirected(): void
     {
         PHPUnit::assertTrue($this->redirected, 'A Socialite redirect was not performed.');
+    }
+
+    /**
+     * Assert that stateless has been invoked.
+     */
+    public function assertStateless(): void
+    {
+        PHPUnit::assertTrue($this->stateless, 'A Socialite stateless was not invoked.');
     }
 
     /**
@@ -116,6 +142,9 @@ final class SocialiteFake implements Factory, Fake, Provider
     {
         $this->currentDriver = $driver ?? throw new InvalidArgumentException('No Socialite driver was specified.');
 
+        $this->stateless = false;
+        $this->statelessPending = false;
+
         return $this;
     }
 
@@ -127,7 +156,20 @@ final class SocialiteFake implements Factory, Fake, Provider
     {
         $this->redirected = $this->fakeAllProviders || isset($this->providers[$this->currentDriver]);
 
+        $this->finalizeStatelessOperation();
+
         return new RedirectResponse('about:blank', 302, ['X-Socialite-Fake' => '1']);
+    }
+
+    /**
+     * Indicate that the provider should not maintain the session state.
+     */
+    public function stateless(): Provider
+    {
+        $this->stateless = true;
+        $this->statelessPending = true;
+
+        return $this;
     }
 
     /**
@@ -138,6 +180,8 @@ final class SocialiteFake implements Factory, Fake, Provider
     #[Override]
     public function user(): UserProvider
     {
+        $this->finalizeStatelessOperation();
+
         return $this->currentUser();
     }
 
@@ -163,5 +207,15 @@ final class SocialiteFake implements Factory, Fake, Provider
         }
 
         return $this->providers[$this->currentDriver];
+    }
+
+    /**
+     * Finalize the stateless operation.
+     */
+    private function finalizeStatelessOperation(): void
+    {
+        if ($this->stateless && $this->statelessPending) {
+            $this->statelessPending = false;
+        }
     }
 }

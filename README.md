@@ -120,6 +120,8 @@ expect(fn () => Socialite::driver('github')->user())
 | `Socialite::assertNotRedirected()` | Verifies that a redirect has not yet occurred. |
 | `Socialite::assertUser(array $attributes)` | Confirms the fake user object includes the specified attributes and values. |
 | `Socialite::assertUserHasAttribute(string $attribute, mixed $value)` | Checks that the fake user object has a specific attribute with a given value. |
+| `Socialite::assertStateless()` | Verifies that stateless has been invoked in the current chain.               |
+| `Socialite::assertNotStateless()` | Verifies that stateless has not been invoked in the curren chain.             |
 
 
 ## License

@@ -53,3 +53,34 @@ it('returns a fake user with configured attributes', function (): void {
         ->getNickname()->toBe('john.doe')
         ->getAvatar()->toBe('https://example.com/john.jpg');
 });
+
+it('asserts stateless across chains and terminal calls', function (): void {
+    Socialite::fake([
+        'github' => [
+            'id' => 'user-2',
+            'name' => 'Jane Smith',
+            'email' => 'jane@example.com',
+        ],
+        'google' => [
+            'id' => 'user-3',
+            'name' => 'Token User',
+            'email' => 'token@example.com',
+        ],
+    ]);
+
+    Socialite::assertNotStateless();
+
+    Socialite::driver('github')->stateless()->user();
+    Socialite::assertStateless();
+
+    Socialite::driver('github')->user();
+    Socialite::assertNotStateless();
+
+    $provider = Socialite::driver('google')->stateless();
+    $provider->user();
+    $provider->user();
+    Socialite::assertStateless();
+
+    Socialite::driver('google')->stateless()->redirect();
+    Socialite::assertStateless();
+});
